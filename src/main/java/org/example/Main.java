@@ -276,9 +276,9 @@ public class Main {
 //    •    ("  Adrian  ", "Kowalski") → wynik ma być Adrian
 //    •    ("   ", "  Kowalski ") → wynik ma być Kowalski
 //    •    (null, "   ") → wynik ma być Unknown
-        dispalName("   Adrian  ", "Kowalski");
-        dispalName("   ", "Kowalski");
-        dispalName(null, "   ");
+        displayName("   Adrian  ", "Kowalski");
+        displayName("   ", "Kowalski");
+        displayName(null, "   ");
 
         System.out.println("\nZadanie 3\n");
 //       3  safeCity (User → Address → city)
@@ -290,10 +290,10 @@ public class Main {
 //    •    new User(new Address("   ")) → NO_CITY
 //    •    new User(null) → NO_CITY
 //    •    null → NO_CITY
-        safeCity(new User(new Adress("   Krakow   ")));
-        safeCity(new User(new Adress("    ")));
-        safeCity(new User(null));
-        safeCity(null);
+        System.out.println(safeCity(new User(new Adress("   Krakow   "))));
+        System.out.println(safeCity(new User(new Adress("    "))));
+        System.out.println(safeCity(new User(null)));
+        System.out.println(safeCity(null));
 
         System.out.println("\nzadnaie 4\n");
 //      4  orElse vs orElseGet – obserwacja
@@ -302,7 +302,14 @@ public class Main {
 //                Na końcu dopisz krótki komentarz: w których przypadkach naprawdę pojawia się napis calling API... i z czego to wynika.
             Optional<String> a = Optional.of("CACHE");
             Optional<String> b = Optional.empty();
-
+        System.out.println("orElse: ");
+        System.out.println(a.orElse(fetchFromExternal()));
+        System.out.println(b.orElse(fetchFromExternal()));
+        System.out.println("Wniosek: methoda orElse zawsze 'laczy sie' z API nawet jesli nie pobiera API value i zwraca CACHE \n-methoda orElse wywowuje methode zawsze nawet gdy nie lapie zwracanej wartosci");
+        System.out.println("\norElseGet");
+        System.out.println(a.orElseGet(Main::fetchFromExternal));
+        System.out.println(b.orElseGet(Main::fetchFromExternal));
+        System.out.println("Wniosek: orElseGet wynokuje 'polaczenie' z API tylko kiedy nie ma wartosci CACHE i pobiera API value \nw przeciwnym razie nic sie nie wykonuje z methody fetchFromExternal");
     }
 
     //metoda symulujaca zwracanie usera z bazy
@@ -317,14 +324,10 @@ public class Main {
     }
 
     public static void greet(Optional<String> name) {
-        if (name.isPresent()) {
-            System.out.println("Witaj " + name.get());
-        } else {
-            System.out.println("Witaj nieznajomy gosciu");
-        }
+        System.out.println("Witaj " + name.orElse("gosciu"));
     }
 
-    public static void dispalName(String firstName, String lastName) {
+    public static void displayName(String firstName, String lastName) {
         Optional<String> name = Optional.ofNullable(firstName).filter(s -> !s.isBlank()).map(String::trim);
         Optional<String> surname = Optional.ofNullable(lastName).filter(s -> !s.isBlank()).map(String::trim);
         if (name.isPresent()) {
@@ -335,14 +338,14 @@ public class Main {
 
     }
 
-    public static void safeCity(User user) {
+    public static String safeCity(User user) {
         String miasto = Optional.ofNullable(user)
                 .map(User::getAdress)
                 .map(Adress::getMiasto)
                 .filter(s -> !s.isBlank())
                 .map(String::trim)
                 .orElseGet(() -> "NO_CITY");
-        System.out.println(miasto);
+        return miasto;
     }
     public static String fetchFromExternal(){
         System.out.println("Calling API...");
